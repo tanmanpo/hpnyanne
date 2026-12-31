@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>For Anne, Happy New Year 2027</title>
-<meta name="claude:search" content="A New Year greeting card dedicated to Anne. A sealed envelope sits under a night sky with a live countdown to midnight of 2027. Tapping the wax heart opens the envelope, a letter slides out with a personal message, and fireworks burst. Like a digital love letter or e-card.">
+<meta name="claude:search" content="A New Year greeting card dedicated to Anne. A sealed envelope sits under a night sky with a live countdown to midnight of 2027. Tapping the wax heart opens the envelope, a letter slides out with a personal message, and fireworks burst with realistic synthesized launch whistles, booms and crackles, plus a sound on/off button. Like a digital love letter or e-card.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=Outfit:wght@300;400&display=swap" rel="stylesheet">
@@ -70,12 +70,16 @@ main.gone{opacity:0;transform:scale(.92);pointer-events:none}
 .again{display:block;margin:18px auto 0;font:400 14px var(--sans);color:#8c2343;background:none;border:1px solid #d9b9c0;border-radius:99px;padding:9px 18px;cursor:pointer}
 .again:hover{background:#f6e3e6}
 .again:focus-visible{outline:2px solid #8c2343;outline-offset:3px}
+.mute{position:fixed;z-index:30;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;font:400 13px var(--sans);color:var(--soft);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:8px 14px;cursor:pointer}
+.mute:hover{background:rgba(255,255,255,.16)}
+.mute:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.env,.seal,.hint{animation:none}.paper,.letter,.flap{transition-duration:.01s}}
 </style>
 </head>
 <body>
 <canvas id="stars"></canvas>
 <canvas id="fx"></canvas>
+<button class="mute" id="mute">Sound on</button>
 
 <main id="main">
   <p class="to" id="to"></p>
@@ -103,10 +107,10 @@ main.gone{opacity:0;transform:scale(.92);pointer-events:none}
 <script>
 /* ===== Edit these three things ===== */
 const NAME   = "Anne";
-const SENDER = "mikee";
+const SENDER = "Your name here";
 const MESSAGE = [
   "Anne, the year is almost closing, and I wanted to say this before the clock does: happy new year.",
-  "Thank you for every moment that made me feel loved, big or small, that made 2026 a little brighter. I hope 2027 is gentle with you, with good news, rest when you need it, and room for every dream you’ve been quietly carrying.",
+  "Thank you for every moment, big or small, that made 2026 a little brighter. I hope 2027 is gentle with you, with good news, rest when you need it, and room for every dream you’ve been quietly carrying.",
   "Whatever comes next, I’m cheering for you."
 ];
 /* =================================== */
@@ -146,18 +150,67 @@ function drawStars(t){
 }
 sizeStars(); requestAnimationFrame(drawStars);
 
+/* sound: synthesized with Web Audio, no files needed */
+let ac=null, master=null, muted=false, noiseBuf=null;
+function initAudio(){
+  if(ac){ if(ac.state==="suspended") ac.resume(); return; }
+  try{
+    ac = new (window.AudioContext||window.webkitAudioContext)();
+    master = ac.createGain(); master.gain.value = muted?0:.7;
+    const comp = ac.createDynamicsCompressor(); master.connect(comp); comp.connect(ac.destination);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate*2, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  }catch(e){ ac=null; }
+}
+function shape(g,t,peak,dur,att){ g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(peak,t+att); g.gain.exponentialRampToValueAtTime(.0001,t+dur); }
+function noiseHit(out,t,dur,type,f0,f1,peak,att,q){
+  const s=ac.createBufferSource(); s.buffer=noiseBuf;
+  const f=ac.createBiquadFilter(); f.type=type; f.Q.value=q||.7;
+  f.frequency.setValueAtTime(f0,t); if(f1) f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  const g=ac.createGain(); shape(g,t,peak,dur,att||.005);
+  s.connect(f); f.connect(g); g.connect(out); s.start(t,Math.random()*.9); s.stop(t+dur+.05);
+}
+function toneHit(out,type,t,dur,f0,f1,peak,att){
+  const o=ac.createOscillator(); o.type=type;
+  o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  const g=ac.createGain(); shape(g,t,peak,dur,att||.01);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t+dur+.05);
+}
+/* rising launch whistle */
+function whistle(){
+  if(!ac||muted) return; const t=ac.currentTime;
+  toneHit(master,"sine",t,.65,700,2300,.05,.08);
+  noiseHit(master,t,.65,"bandpass",1200,4200,.06,.1,6);
+}
+/* explosion: deep thump + rumbling body + sharp crack + crackle */
+function sfx(x){
+  if(!ac||muted) return; const t=ac.currentTime+.02;
+  let out=master;
+  if(ac.createStereoPanner){ const p=ac.createStereoPanner(); p.pan.value=Math.max(-1,Math.min(1,(x/innerWidth)*2-1))*.7; p.connect(master); out=p; }
+  toneHit(out,"sine",t,.7,110,32,1,.004);
+  noiseHit(out,t,1.3,"lowpass",2200,160,.8,.004,.7);
+  noiseHit(out,t,.14,"highpass",2800,null,.5,.002,.7);
+  const n=16+Math.floor(Math.random()*14);
+  for(let i=0;i<n;i++){ const ct=t+.12+Math.pow(Math.random(),1.6)*1.5;
+    noiseHit(out,ct,.03,"highpass",3500+Math.random()*3000,null,.07+Math.random()*.16,.001,1); }
+}
+
 /* fireworks */
 const fc = $("fx"), fx = fc.getContext("2d"); let parts = [];
 function sizeFx(){ fc.width = innerWidth; fc.height = innerHeight; }
 sizeFx(); addEventListener("resize",()=>{sizeFx();sizeStars();});
 const cols = ["#ecca8e","#f2b3bf","#ffffff","#9ad0ff","#ff8fa8","#c8a6ff"];
 function burst(x,y){
+  sfx(x);
   const c = cols[Math.floor(Math.random()*cols.length)], n = 70;
   for(let i=0;i<n;i++){ const a = i/n*6.283, v = 1.5+Math.random()*3.6;
     parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,c}); }
 }
 function fireShow(count){
-  for(let i=0;i<count;i++) setTimeout(()=>burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.12+Math.random()*.4)),i*420);
+  for(let i=0;i<count;i++) setTimeout(()=>{
+    whistle();
+    setTimeout(()=>burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.12+Math.random()*.4)),650);
+  },i*420);
 }
 function loop(){
   fx.globalCompositeOperation="destination-out"; fx.fillStyle="rgba(0,0,0,.18)"; fx.fillRect(0,0,fc.width,fc.height);
@@ -175,13 +228,18 @@ loop();
 const env = $("env"), card = $("card"), main = $("main");
 env.addEventListener("click",()=>{
   if(env.classList.contains("open")) return;
+  initAudio();
   env.classList.add("open");
   setTimeout(()=>{ main.classList.add("gone"); card.classList.add("show"); fireShow(7); },1500);
+});
+$("mute").addEventListener("click",()=>{
+  initAudio(); muted=!muted; if(master) master.gain.value = muted?0:.7;
+  $("mute").textContent = muted ? "Sound off" : "Sound on";
 });
 $("again").addEventListener("click",()=>{
   card.classList.remove("show"); main.classList.remove("gone"); env.classList.remove("open");
 });
-addEventListener("click",e=>{ if(card.classList.contains("show") && !e.target.closest(".paper")) burst(e.clientX,e.clientY); });
+addEventListener("click",e=>{ if(card.classList.contains("show") && !e.target.closest(".paper,.mute")) burst(e.clientX,e.clientY); });
 </script>
 </body>
 </html>
