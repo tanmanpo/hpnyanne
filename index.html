@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For Anne, Happy New Year 2027</title>
+<meta name="claude:search" content="A New Year greeting card dedicated to Anne. A sealed envelope sits under a night sky with a live countdown to midnight of 2027. Tapping the wax heart opens the envelope, a letter slides out with a personal message, and fireworks burst. Like a digital love letter or e-card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=Outfit:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0b0e2b; --plum:#2b1b4d; --gold:#ecca8e; --rose:#f2b3bf; --paper:#fbf3e6; --text:#3a2a3f; --soft:#c9c3e6;
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --sans:"Outfit",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#080a22;--plum:#251644}}
+:root[data-theme="dark"]{--ink:#080a22;--plum:#251644}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:radial-gradient(120% 90% at 50% 100%,var(--plum) 0%,var(--ink) 65%);
+  color:var(--soft);font-family:var(--sans);overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+#stars,#fx{position:fixed;inset:0;width:100%;height:100%}
+#fx{pointer-events:none;z-index:20}
+main{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;gap:26px;padding:20px;text-align:center;transition:opacity .8s,transform .8s}
+main.gone{opacity:0;transform:scale(.92);pointer-events:none}
+.to{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(34px,9vw,56px);color:var(--gold);margin:0;line-height:1.05}
+.count{font-weight:300;font-size:clamp(15px,4vw,18px);letter-spacing:.04em;margin:0;min-height:1.5em}
+.count b{font-weight:400;color:#fff;font-variant-numeric:tabular-nums}
+.hint{font-size:14px;opacity:.75;margin:0;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* envelope */
+.env{position:relative;width:min(82vw,340px);aspect-ratio:1.45/1;cursor:pointer;perspective:900px;background:none;border:0;padding:0;
+  filter:drop-shadow(0 22px 30px rgba(0,0,0,.45));animation:float 4.5s ease-in-out infinite}
+.env:focus-visible{outline:2px solid var(--gold);outline-offset:8px;border-radius:6px}
+.env.open{animation:none}
+@keyframes float{50%{transform:translateY(-8px) rotate(-.6deg)}}
+.env>*{position:absolute}
+.back{inset:0;background:#e9d3b4;border-radius:6px}
+.letter{left:7%;right:7%;top:8%;bottom:6%;background:var(--paper);border-radius:4px;z-index:2;transition:transform .9s cubic-bezier(.3,.8,.3,1) .45s}
+.letter::after{content:"";position:absolute;left:12%;right:12%;top:22%;height:34%;background:repeating-linear-gradient(var(--rose) 0 2px,transparent 2px 12px);opacity:.55}
+.front{inset:0;z-index:3;background:linear-gradient(160deg,#f6e5c9,#ebd2ac);clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%);border-radius:6px}
+.flap{left:0;right:0;top:0;height:55%;z-index:4;transform-origin:top;background:linear-gradient(#f9ecd3,#ead0a8);
+  clip-path:polygon(0 0,100% 0,50% 100%);transition:transform .7s ease,z-index 0s .35s}
+.seal{left:50%;top:55%;width:44px;height:44px;margin:-22px 0 0 -22px;z-index:6;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#e0667f,#a31f3d);color:#ffe3e8;font-size:22px;box-shadow:0 3px 8px rgba(0,0,0,.4);
+  transition:opacity .3s,transform .4s;animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.12)}}
+.open .flap{transform:rotateX(180deg);z-index:1}
+.open .seal{opacity:0;transform:scale(.4);animation:none}
+.open .letter{transform:translateY(-38%)}
+
+/* letter card */
+.card{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .9s}
+.card.show{opacity:1;pointer-events:auto}
+.paper{width:min(92vw,520px);max-height:86vh;overflow:auto;background:var(--paper);color:var(--text);border-radius:6px;padding:clamp(26px,6vw,44px);
+  box-shadow:0 30px 70px rgba(0,0,0,.55);transform:translateY(40px) rotate(-1deg);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.show .paper{transform:none}
+.paper h1{font-family:var(--serif);font-style:italic;font-weight:600;font-size:clamp(30px,8vw,44px);line-height:1.05;margin:0 0 4px;color:#8c2343}
+.paper .yr{font-family:var(--serif);font-size:20px;margin:0 0 18px;color:#a3834f}
+.paper p{font-family:var(--serif);font-size:clamp(18px,4.6vw,21px);line-height:1.55;margin:0 0 14px}
+.paper .sign{font-style:italic;text-align:right;margin-top:20px;color:#8c2343}
+.again{display:block;margin:18px auto 0;font:400 14px var(--sans);color:#8c2343;background:none;border:1px solid #d9b9c0;border-radius:99px;padding:9px 18px;cursor:pointer}
+.again:hover{background:#f6e3e6}
+.again:focus-visible{outline:2px solid #8c2343;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.env,.seal,.hint{animation:none}.paper,.letter,.flap{transition-duration:.01s}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<canvas id="fx"></canvas>
+
+<main id="main">
+  <p class="to" id="to"></p>
+  <p class="count" id="count" aria-live="off"></p>
+  <button class="env" id="env" aria-label="Open the envelope">
+    <div class="back"></div>
+    <div class="letter"></div>
+    <div class="front"></div>
+    <div class="flap"></div>
+    <div class="seal" aria-hidden="true">&#10084;</div>
+  </button>
+  <p class="hint">Tap the heart to open</p>
+</main>
+
+<section class="card" id="card" aria-live="polite">
+  <div class="paper">
+    <h1 id="hello"></h1>
+    <p class="yr">Happy New Year 2027</p>
+    <div id="msg"></div>
+    <p class="sign" id="sign"></p>
+    <button class="again" id="again">Close the letter</button>
+  </div>
+</section>
+
+<script>
+/* ===== Edit these three things ===== */
+const NAME   = "Anne";
+const SENDER = "Your name here";
+const MESSAGE = [
+  "Anne, the year is almost closing, and I wanted to say this before the clock does: happy new year.",
+  "Thank you for every moment, big or small, that made 2026 a little brighter. I hope 2027 is gentle with you, with good news, rest when you need it, and room for every dream you’ve been quietly carrying.",
+  "Whatever comes next, I’m cheering for you."
+];
+/* =================================== */
+
+const $ = id => document.getElementById(id);
+$("to").textContent = "For " + NAME;
+$("hello").textContent = "Happy New Year, " + NAME;
+$("sign").textContent = "With love, " + SENDER;
+MESSAGE.forEach(t => { const p = document.createElement("p"); p.textContent = t; $("msg").appendChild(p); });
+
+/* countdown to local midnight of 1 Jan 2027 */
+const target = new Date(2027,0,1,0,0,0);
+let celebrated = false;
+function tick(){
+  const d = target - new Date();
+  if(d <= 0){
+    $("count").textContent = "It’s 2027!";
+    if(!celebrated){ celebrated = true; fireShow(8); }
+    return;
+  }
+  const s = Math.floor(d/1000), h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  const pad = n => String(n).padStart(2,"0");
+  $("count").innerHTML = "<b>" + pad(h) + ":" + pad(m) + ":" + pad(x) + "</b> until 2027";
+}
+tick(); setInterval(tick,1000);
+
+/* starry sky */
+const sc = $("stars"), sx = sc.getContext("2d"); let stars = [];
+function sizeStars(){
+  sc.width = innerWidth; sc.height = innerHeight;
+  stars = Array.from({length:Math.floor(innerWidth*innerHeight/6000)},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:Math.random()*1.3+.2,p:Math.random()*6.28,s:Math.random()*.02+.005}));
+}
+function drawStars(t){
+  sx.clearRect(0,0,sc.width,sc.height);
+  for(const s of stars){ sx.globalAlpha = .35 + .65*Math.abs(Math.sin(s.p + t*s.s*.06)); sx.fillStyle="#fff"; sx.beginPath(); sx.arc(s.x,s.y,s.r,0,6.283); sx.fill(); }
+  requestAnimationFrame(drawStars);
+}
+sizeStars(); requestAnimationFrame(drawStars);
+
+/* fireworks */
+const fc = $("fx"), fx = fc.getContext("2d"); let parts = [];
+function sizeFx(){ fc.width = innerWidth; fc.height = innerHeight; }
+sizeFx(); addEventListener("resize",()=>{sizeFx();sizeStars();});
+const cols = ["#ecca8e","#f2b3bf","#ffffff","#9ad0ff","#ff8fa8","#c8a6ff"];
+function burst(x,y){
+  const c = cols[Math.floor(Math.random()*cols.length)], n = 70;
+  for(let i=0;i<n;i++){ const a = i/n*6.283, v = 1.5+Math.random()*3.6;
+    parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,c}); }
+}
+function fireShow(count){
+  for(let i=0;i<count;i++) setTimeout(()=>burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.12+Math.random()*.4)),i*420);
+}
+function loop(){
+  fx.globalCompositeOperation="destination-out"; fx.fillStyle="rgba(0,0,0,.18)"; fx.fillRect(0,0,fc.width,fc.height);
+  fx.globalCompositeOperation="lighter";
+  parts = parts.filter(p=>p.life>0);
+  for(const p of parts){
+    p.x+=p.vx; p.y+=p.vy; p.vy+=.045; p.vx*=.985; p.vy*=.985; p.life-=.012;
+    fx.globalAlpha = Math.max(p.life,0); fx.fillStyle = p.c; fx.beginPath(); fx.arc(p.x,p.y,2,0,6.283); fx.fill();
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+
+/* open / close */
+const env = $("env"), card = $("card"), main = $("main");
+env.addEventListener("click",()=>{
+  if(env.classList.contains("open")) return;
+  env.classList.add("open");
+  setTimeout(()=>{ main.classList.add("gone"); card.classList.add("show"); fireShow(7); },1500);
+});
+$("again").addEventListener("click",()=>{
+  card.classList.remove("show"); main.classList.remove("gone"); env.classList.remove("open");
+});
+addEventListener("click",e=>{ if(card.classList.contains("show") && !e.target.closest(".paper")) burst(e.clientX,e.clientY); });
+</script>
+</body>
+</html>
